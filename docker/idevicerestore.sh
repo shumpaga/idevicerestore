@@ -3,5 +3,4 @@ set -e
 
 usbmuxd &
 
-idevicerestore "$@"
-
+exec idevicerestore "$@"

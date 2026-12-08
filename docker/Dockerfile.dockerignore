@@ -1,0 +1,15 @@
+# Build context allowlist: nothing is sent to the Docker daemon unless it is
+# listed here. This keeps .git, local build output and downloaded firmware
+# files out of the image build.
+*
+!autogen.sh
+!configure.ac
+!git-version-gen
+!Makefile.am
+!NEWS
+!docs/Makefile.am
+!docs/idevicerestore.1
+!src/Makefile.am
+!src/*.c
+!src/*.h
+!docker/idevicerestore.sh

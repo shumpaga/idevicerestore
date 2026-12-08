@@ -285,8 +285,15 @@ man idevicerestore
 
 ### Docker
 
-Build the container with `build.sh` in the docker folder, which will build a
-docker container with the latest source versions of all the required libraries.
+Build the container with `build.sh` in the docker folder (requires Docker 23.0
+or newer). It builds `idevicerestore` from your checkout on Ubuntu 26.04,
+together with the required libraries at the commits pinned in
+`docker/Dockerfile`. To use a newer library version, update its commit id
+there, or pass it on the command line, for example
+`build.sh --build-arg LIBPLIST_COMMIT=<full commit id>`.
+
+The resulting image only contains `idevicerestore`, `usbmuxd` and the shared
+libraries they need.
 
 Run the container with `run.sh --latest` in the docker folder,
 which will execute `usbmuxd` in the background, and then start `idevicerestore --latest`.

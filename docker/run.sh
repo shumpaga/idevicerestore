@@ -2,9 +2,9 @@
 set -e
 cd "$(dirname "$0")"
 
-if [[ -z $(docker images | grep idevicerestore-docker) ]]; then
+if ! docker image inspect idevicerestore-docker >/dev/null 2>&1; then
     echo "Container not built, you will need to build it with 'build.sh'"
-    exit -1
+    exit 1
 fi
 
 docker rm --force idevicerestore || true
