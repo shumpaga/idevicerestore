@@ -1376,6 +1376,19 @@ static size_t _curl_header_callback(char* buffer, size_t size, size_t nitems, vo
 	return len;
 }
 
+/* The request URL is supplied by the device: only allow HTTP(S), for the
+ * request itself and for redirects. */
+static void _curl_restrict_protocols(CURL* handle)
+{
+#if LIBCURL_VERSION_NUM >= 0x075500
+	curl_easy_setopt(handle, CURLOPT_PROTOCOLS_STR, "http,https");
+	curl_easy_setopt(handle, CURLOPT_REDIR_PROTOCOLS_STR, "http,https");
+#elif LIBCURL_VERSION_NUM >= 0x071304
+	curl_easy_setopt(handle, CURLOPT_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+	curl_easy_setopt(handle, CURLOPT_REDIR_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+#endif
+}
+
 int restore_send_url_asset(struct idevicerestore_client_t* client, plist_t message)
 {
 	plist_t arguments = plist_dict_get_item(message, "Arguments");
@@ -1426,6 +1439,7 @@ int restore_send_url_asset(struct idevicerestore_client_t* client, plist_t messa
 	if (client->debug_level > 0) {
 		curl_easy_setopt(handle, CURLOPT_VERBOSE, 1L);
 	}
+	_curl_restrict_protocols(handle);
 	curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1);
 	curl_easy_setopt(handle, CURLOPT_URL, request_url);
 	curl_easy_perform(handle);
@@ -1537,6 +1551,7 @@ int restore_send_streamed_image_decryption_key(struct idevicerestore_client_t* c
 	if (client->debug_level > 0) {
 		curl_easy_setopt(handle, CURLOPT_VERBOSE, 1L);
 	}
+	_curl_restrict_protocols(handle);
 	curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1);
 	curl_easy_setopt(handle, CURLOPT_URL, request_url);
 	curl_easy_perform(handle);
